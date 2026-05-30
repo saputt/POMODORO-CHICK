@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chicken Pomodoro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 280px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f1a;
+      color: white;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e1e3a, #16213e);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+    }
+
+    .header-chicken {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 6px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #e2e8f0;
+    }
+
+    .header p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 3px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-badge.productive {
+      background: rgba(34,197,94,0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+
+    .status-badge.unproductive {
+      background: rgba(239,68,68,0.15);
+      color: #f87171;
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 1.5s ease infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .section {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 12px;
+    }
+
+    /* Timer Display */
+    .timer-display {
+      text-align: center;
+    }
+
+    .timer-big {
+      font-size: 52px;
+      font-weight: 200;
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+      color: white;
+      line-height: 1;
+    }
+
+    .timer-mode {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .progress {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 12px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #86efac);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+      width: 100%;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: none; }
+
+    .btn-primary {
+      background: #22c55e;
+      color: white;
+    }
+
+    .btn-primary:hover { background: #16a34a; }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    /* Sessions */
+    .sessions-row {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .session-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: background 0.3s;
+    }
+
+    .session-dot.done {
+      background: #22c55e;
+      border-color: #16a34a;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 12px 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .footer-btn {
+      flex: 1;
+      padding: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: rgba(255,255,255,0.6);
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .footer-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="header-chicken" id="popup-chicken-emoji">🐥</span>
+    <h1>Chicken Pomodoro</h1>
+    <p>Asisten belajar produktifmu</p>
+    <div class="status-badge productive" id="popup-status-badge">
+      <span class="dot"></span>
+      <span id="popup-status-text">Produktif</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏱ Timer</div>
+    <div class="timer-display">
+      <div class="timer-big" id="popup-timer">25:00</div>
+      <div class="timer-mode" id="popup-mode">Waktu Fokus</div>
+    </div>
+    <div class="progress">
+      <div class="progress-fill" id="popup-progress"></div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-primary" id="popup-btn-start">Mulai</button>
+      <button class="btn btn-secondary" id="popup-btn-reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 Sesi Hari Ini</div>
+    <div class="sessions-row" id="popup-sessions">
+      <div class="session-dot"></div>
+      <div class="session-dot"></div>
+      <div class="session-dot"></div>
+      <div class="session-dot"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="footer-btn" id="btn-settings">⚙️ Pengaturan</button>
+    <button class="footer-btn" id="btn-blocked-count">🚫 <span id="blocked-count">0</span> web diblokir</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
